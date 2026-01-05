@@ -1,0 +1,110 @@
+@extends('layouts.app', ['title' => 'Tambah Mitigasi | Mitigasi+'])
+
+@section('content')
+    <div class="max-w-4xl mx-auto py-10 px-4">
+        <div class="bg-white border rounded-xl shadow p-6">
+            <h2 class="text-2xl font-extrabold mb-6">Tambah Mitigasi</h2>
+
+            @if($errors->any())
+                <div class="mb-4 bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('admin.mitigasi.store') }}" enctype="multipart/form-data">
+                @csrf
+
+                {{-- TIPE --}}
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Tipe</label>
+                    <select name="type" id="typeSelect" class="w-full border rounded-md px-4 py-2" required>
+                        <option value="article">Artikel (Teks)</option>
+                        <option value="video">Video (YouTube)</option>
+                    </select>
+                </div>
+
+                {{-- JUDUL --}}
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Judul</label>
+                    <input name="title" value="{{ old('title') }}" class="w-full border rounded-md px-4 py-2" required>
+                </div>
+
+                {{-- KATEGORI --}}
+                <div class="mb-4">
+                    <label class="block font-semibold mb-2">Kategori</label>
+                    <input name="category" value="{{ old('category') }}" class="w-full border rounded-md px-4 py-2"
+                        placeholder="Contoh: Gempa, Banjir">
+                </div>
+
+                {{-- THUMBNAIL ARTIKEL (UPLOAD FILE) --}}
+                <div id="articleThumbBox" class="mb-4">
+                    <label class="block font-semibold mb-2">Thumbnail Artikel</label>
+                    <input type="file" name="thumbnail_file" accept="image/*" class="w-full border rounded-md px-4 py-2">
+                    <p class="text-xs text-gray-500 mt-1">
+                        Upload gambar (JPG / PNG). Maks 2MB.
+                    </p>
+                </div>
+
+                {{-- ARTIKEL --}}
+                <div id="articleBox" class="mb-4">
+                    <label class="block font-semibold mb-2">Konten Artikel</label>
+                    <textarea name="content" rows="8"
+                        class="w-full border rounded-md px-4 py-2">{{ old('content') }}</textarea>
+                </div>
+
+                {{-- VIDEO --}}
+                <div id="videoBox" class="hidden">
+                    <div class="mb-4">
+                        <label class="block font-semibold mb-2">Video URL (YouTube)</label>
+                        <input name="video_url" value="{{ old('video_url') }}" class="w-full border rounded-md px-4 py-2"
+                            placeholder="https://www.youtube.com/embed/VIDEO_ID">
+                        <p class="text-xs text-gray-500 mt-2">
+                            Thumbnail akan otomatis diambil dari YouTube
+                        </p>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block font-semibold mb-2">Deskripsi (Opsional)</label>
+                        <textarea name="description" rows="5"
+                            class="w-full border rounded-md px-4 py-2">{{ old('description') }}</textarea>
+                    </div>
+                </div>
+
+                {{-- BUTTON --}}
+                <div class="mt-6">
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg">
+                        Simpan
+                    </button>
+                    <a href="{{ route('mitigasi.index') }}" class="ml-3 text-gray-600 hover:underline">
+                        Batal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- TOGGLE JS --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const typeSelect = document.getElementById('typeSelect');
+            const articleBox = document.getElementById('articleBox');
+            const articleThumb = document.getElementById('articleThumbBox');
+            const videoBox = document.getElementById('videoBox');
+
+            function toggle() {
+                if (typeSelect.value === 'video') {
+                    articleBox.classList.add('hidden');
+                    articleThumb.classList.add('hidden');
+                    videoBox.classList.remove('hidden');
+                } else {
+                    articleBox.classList.remove('hidden');
+                    articleThumb.classList.remove('hidden');
+                    videoBox.classList.add('hidden');
+                }
+            }
+
+            typeSelect.addEventListener('change', toggle);
+            toggle();
+        });
+    </script>
+@endsection
